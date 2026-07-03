@@ -32,9 +32,14 @@
                     <td style="color: #bbb; font-weight: 600">{{ $i + 1 }}</td>
                     <td>
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #ffb3c1, var(--pink-500)); display: flex; align-items: center; justify-content: center; color: #fff;">
-                                <i class="fas fa-spa"></i>
-                            </div>
+                            @if ($p->gambar)
+                                <img src="{{ asset('storage/' . $p->gambar) }}" alt="{{ $p->nama_produk }}"
+                                     style="width:40px; height:40px; border-radius:10px; object-fit:cover; border:2px solid var(--pink-200);">
+                            @else
+                                <div style="width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #ffb3c1, var(--pink-500)); display: flex; align-items: center; justify-content: center; color: #fff;">
+                                    <i class="fas fa-spa"></i>
+                                </div>
+                            @endif
                             <div>
                                 <div style="font-weight: 600; color: var(--dark)">{{ $p->nama_produk }}</div>
                                 <div style="font-size: 0.73rem; color: #bbb; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">

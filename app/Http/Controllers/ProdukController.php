@@ -31,9 +31,16 @@ class ProdukController extends Controller
             'stok' => 'required|integer|min:0',
             'kategori_id' => 'required|exists:kategori,id',
             'supplier_id' => 'required|exists:supplier,id',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        Produk::create($request->all());
+        $data = $request->except('gambar');
+
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+        }
+
+        Produk::create($data);
 
         return redirect()->route('produk.index')->with('success', 'Produk berhasil ditambahkan!');
     }
@@ -54,9 +61,20 @@ class ProdukController extends Controller
             'stok' => 'required|integer|min:0',
             'kategori_id' => 'required|exists:kategori,id',
             'supplier_id' => 'required|exists:supplier,id',
+            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        $produk->update($request->all());
+        $data = $request->except('gambar');
+
+        if ($request->hasFile('gambar')) {
+            // Hapus gambar lama jika ada
+            if ($produk->gambar) {
+                \Storage::disk('public')->delete($produk->gambar);
+            }
+            $data['gambar'] = $request->file('gambar')->store('produk', 'public');
+        }
+
+        $produk->update($data);
 
         return redirect()->route('produk.index')->with('success', 'Produk berhasil diperbarui!');
     }

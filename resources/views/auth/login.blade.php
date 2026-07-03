@@ -363,8 +363,12 @@
             </div>
 
             <button type="submit" class="btn-login">
-                <i class="fas fa-sign-in-alt"></i> Masuk ke Dashboard
+                <i class="fas fa-sign-in-alt"></i> Masuk
             </button>
+            <div style="text-align: center; margin-top: 20px; font-size: 0.85rem;">
+                <span style="color: #777;">Belum punya akun?</span>
+                <a href="{{ route('register') }}" style="color: var(--pink-600); font-weight: 600; text-decoration: none;">Daftar Sekarang</a>
+            </div>
         </form>
     </div>
 

@@ -61,6 +61,93 @@ class TransaksiController extends Controller
         return redirect()->route('transaksi.index')->with('success', 'Transaksi berhasil dihapus!');
     }
 
+    public function laporan(Request $request)
+    {
+        $tanggal_mulai = $request->input('tanggal_mulai');
+        $tanggal_selesai = $request->input('tanggal_selesai');
+        $status = $request->input('status');
+
+        $query = Transaksi::query();
+
+        if ($tanggal_mulai) {
+            $query->whereDate('created_at', '>=', $tanggal_mulai);
+        }
+        if ($tanggal_selesai) {
+            $query->whereDate('created_at', '<=', $tanggal_selesai);
+        }
+        if ($status && $status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        $transaksis = $query->orderBy('created_at', 'desc')->get();
+
+        // Calculate statistics
+        $totalTransaksi = $transaksis->count();
+        $totalNilaiTransaksi = $transaksis->sum('total_harga');
+        $totalPendapatan = $transaksis->where('status', 'selesai')->sum('total_harga');
+        
+        $jumlahSelesai = $transaksis->where('status', 'selesai')->count();
+        $jumlahProses = $transaksis->where('status', 'proses')->count();
+        $jumlahPending = $transaksis->where('status', 'pending')->count();
+        $jumlahBatal = $transaksis->where('status', 'batal')->count();
+
+        return view('transaksi.laporan', compact(
+            'transaksis',
+            'tanggal_mulai',
+            'tanggal_selesai',
+            'status',
+            'totalTransaksi',
+            'totalNilaiTransaksi',
+            'totalPendapatan',
+            'jumlahSelesai',
+            'jumlahProses',
+            'jumlahPending',
+            'jumlahBatal'
+        ))->with('title', 'Laporan Transaksi');
+    }
+
+    public function cetakPdf(Request $request)
+    {
+        $tanggal_mulai   = $request->input('tanggal_mulai');
+        $tanggal_selesai = $request->input('tanggal_selesai');
+        $status          = $request->input('status');
+
+        $query = Transaksi::query();
+
+        if ($tanggal_mulai) {
+            $query->whereDate('created_at', '>=', $tanggal_mulai);
+        }
+        if ($tanggal_selesai) {
+            $query->whereDate('created_at', '<=', $tanggal_selesai);
+        }
+        if ($status && $status !== 'semua') {
+            $query->where('status', $status);
+        }
+
+        $transaksis          = $query->orderBy('created_at', 'desc')->get();
+        $totalTransaksi      = $transaksis->count();
+        $totalNilaiTransaksi = $transaksis->sum('total_harga');
+        $totalPendapatan     = $transaksis->where('status', 'selesai')->sum('total_harga');
+        $jumlahSelesai       = $transaksis->where('status', 'selesai')->count();
+        $jumlahProses        = $transaksis->where('status', 'proses')->count();
+        $jumlahPending       = $transaksis->where('status', 'pending')->count();
+        $jumlahBatal         = $transaksis->where('status', 'batal')->count();
+
+        return view('transaksi.laporan-print', compact(
+            'transaksis',
+            'tanggal_mulai',
+            'tanggal_selesai',
+            'status',
+            'totalTransaksi',
+            'totalNilaiTransaksi',
+            'totalPendapatan',
+            'jumlahSelesai',
+            'jumlahProses',
+            'jumlahPending',
+            'jumlahBatal'
+        ));
+    }
+
     private function generateKodeTransaksi()
     {
         $last = Transaksi::orderBy('id', 'desc')->first();

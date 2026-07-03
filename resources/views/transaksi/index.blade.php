@@ -3,9 +3,14 @@
 @section('content')
 <div class="page-header">
     <h2>Manajemen <span>Transaksi</span></h2>
-    <a href="{{ route('transaksi.create') }}" class="btn btn-pink">
-        <i class="fas fa-plus"></i> Tambah Transaksi
-    </a>
+    <div style="display:flex; gap:10px;">
+        <a href="{{ route('transaksi.laporan') }}" class="btn btn-outline">
+            <i class="fas fa-file-alt"></i> Laporan
+        </a>
+        <a href="{{ route('transaksi.create') }}" class="btn btn-pink">
+            <i class="fas fa-plus"></i> Tambah Transaksi
+        </a>
+    </div>
 </div>
 
 <div class="card">
